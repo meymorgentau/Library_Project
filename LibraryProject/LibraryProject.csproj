@@ -10,8 +10,10 @@
 
   <ItemGroup>
     <Folder Include="Views\" />
-    <Folder Include="Controllers\" />
-    <Folder Include="Services\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
 </Project>
