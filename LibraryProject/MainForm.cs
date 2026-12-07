@@ -6,5 +6,10 @@ namespace LibraryProject
         {
             InitializeComponent();
         }
+
+        private void lblAppTitle_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
