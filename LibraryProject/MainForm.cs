@@ -3,6 +3,10 @@ using System;
 using System.Windows.Forms;
 using LibraryProject.Views.Books;
 using LibraryProject.Views.Readers;
+using LibraryProject.Views.Loans;
+using LibraryProject.Views.History;
+using LibraryProject.Views.Notifications;
+using LibraryProject.Views.Export;
 
 namespace LibraryProject
 {
@@ -10,6 +14,10 @@ namespace LibraryProject
     {
         private BooksView booksView;
         private ReadersView readersView;
+        private LoansView loansView;
+        private HistoryView historyView;
+        private NotificationsView notificationsView;
+        private ExportView exportView;
 
         public MainForm()
         {
@@ -17,11 +25,19 @@ namespace LibraryProject
 
             booksView = new BooksView();
             readersView = new ReadersView();
+            loansView = new LoansView();
+            historyView = new HistoryView();
+            notificationsView = new NotificationsView();
+            exportView = new ExportView();
 
             ShowView(booksView);
 
             btnBooks.Click += btnBooks_Click;
             btnReaders.Click += btnReaders_Click;
+            btnLoans.Click += btnLoans_Click;
+            btnHistory.Click += btnHistory_Click;
+            btnNotifications.Click += btnNotifications_Click;
+            btnExport.Click += btnExport_Click;
         }
 
         private void ShowView(UserControl view)
@@ -43,9 +59,30 @@ namespace LibraryProject
             ShowView(readersView);
         }
 
+        private void btnLoans_Click(object sender, EventArgs e)
+        {
+            ShowView(loansView);
+        }
+
+        private void btnHistory_Click(object sender, EventArgs e)
+        {
+            ShowView(historyView);
+        }
+
+        private void btnNotifications_Click(object sender, EventArgs e)
+        {
+            ShowView(notificationsView);
+        }
+
+        private void btnExport_Click(object sender, EventArgs e)
+        {
+            ShowView(exportView);
+        }
+
         private void lblAppTitle_Click(object sender, EventArgs e)
         {
 
         }
     }
 }
+

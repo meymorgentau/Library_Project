@@ -156,7 +156,7 @@
             cmbBookSort.FlatStyle = FlatStyle.Flat;
             cmbBookSort.ForeColor = Color.FromArgb(104, 70, 83);
             cmbBookSort.FormattingEnabled = true;
-            cmbBookSort.Items.AddRange(new object[] { "Без сортировки", "", "По названию", "", "По автору", "", "По году издания", "", "По количеству экземпляров" });
+            cmbBookSort.Items.AddRange(new object[] { "Без сортировки", "По названию", "По автору", "По году издания", "По количеству экземпляров" });
             cmbBookSort.Location = new Point(287, 13);
             cmbBookSort.Name = "cmbBookSort";
             cmbBookSort.Size = new Size(262, 36);
@@ -168,7 +168,7 @@
             txtBookSearch.BorderStyle = BorderStyle.FixedSingle;
             txtBookSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 204);
             txtBookSearch.ForeColor = Color.FromArgb(104, 70, 83);
-            txtBookSearch.Location = new Point(0, 11);
+            txtBookSearch.Location = new Point(0, 15);
             txtBookSearch.Name = "txtBookSearch";
             txtBookSearch.Size = new Size(281, 34);
             txtBookSearch.TabIndex = 0;
