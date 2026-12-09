@@ -26,6 +26,7 @@ namespace LibraryProject.Services
             );
         }
 
+        // Сохранение данных библиотеки
         public void Save(Library library)
         {
             if (library == null)
@@ -39,11 +40,109 @@ namespace LibraryProject.Services
             File.WriteAllText(filePath, json);
         }
 
+        // Загрузка данных библиотеки
         public Library Load()
         {
+            // Если файл отсутствует, создаём начальные данные
             if (!File.Exists(filePath))
-                return new Library();
+            {
+                Library newLibrary = new Library();
 
+                // Добавление книг
+                newLibrary.Books.Add(new Book(
+                    1,
+                    "Мастер и Маргарита",
+                    "Михаил Булгаков",
+                    "Роман",
+                    1967,
+                    5
+                ));
+
+                newLibrary.Books.Add(new Book(
+                    2,
+                    "Преступление и наказание",
+                    "Фёдор Достоевский",
+                    "Классика",
+                    1866,
+                    4
+                ));
+
+                newLibrary.Books.Add(new Book(
+                    3,
+                    "Гарри Поттер и философский камень",
+                    "Джоан Роулинг",
+                    "Фэнтези",
+                    1997,
+                    7
+                ));
+
+                newLibrary.Books.Add(new Book(
+                    4,
+                    "Маленький принц",
+                    "Антуан де Сент-Экзюпери",
+                    "Сказка",
+                    1943,
+                    3
+                ));
+
+                newLibrary.Books.Add(new Book(
+                    5,
+                    "1984",
+                    "Джордж Оруэлл",
+                    "Антиутопия",
+                    1949,
+                    6
+                ));
+
+                newLibrary.Books.Add(new Book(
+                    6,
+                    "Властелин колец",
+                    "Джон Толкин",
+                    "Фэнтези",
+                    1954,
+                    4
+                ));
+
+                // Добавление читателей
+                newLibrary.Readers.Add(new Reader(
+                    1,
+                    "Анна Смирнова",
+                    "ЧБ-001",
+                    "+375291112233",
+                    "anna@mail.ru"
+                ));
+
+                newLibrary.Readers.Add(new Reader(
+                    2,
+                    "Иван Петров",
+                    "ЧБ-002",
+                    "+375292223344",
+                    "ivan@mail.ru"
+                ));
+
+                newLibrary.Readers.Add(new Reader(
+                    3,
+                    "Мария Ковалёва",
+                    "ЧБ-003",
+                    "+375293334455",
+                    "maria@mail.ru"
+                ));
+
+                newLibrary.Readers.Add(new Reader(
+                    4,
+                    "Александр Иванов",
+                    "ЧБ-004",
+                    "+375294445566",
+                    "alex@mail.ru"
+                ));
+
+                // Сохраняем созданные данные
+                Save(newLibrary);
+
+                return newLibrary;
+            }
+
+            // Читаем сохранённый JSON-файл
             string json = File.ReadAllText(filePath);
 
             JsonSerializerSettings settings =
@@ -62,6 +161,7 @@ namespace LibraryProject.Services
             if (library == null)
                 return new Library();
 
+            // Восстанавливаем состояния выдач
             if (library.Loans != null)
             {
                 foreach (BookLoan loan in library.Loans)
