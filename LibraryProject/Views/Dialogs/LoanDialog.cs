@@ -1,12 +1,6 @@
 ﻿
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using LibraryProject.Models;
 
@@ -31,20 +25,27 @@ namespace LibraryProject.Views.Dialogs
             btnSave.Click += btnSave_Click;
         }
 
+        // Загрузка только книг со свободными экземплярами
         private void LoadBooks(Library library)
         {
-            cmbBook.DataSource = library.Books;
+            var availableBooks = library.Books
+                .Where(book => book.IsAvailable())
+                .ToList();
+
+            cmbBook.DataSource = availableBooks;
             cmbBook.DisplayMember = "Title";
             cmbBook.ValueMember = "Id";
         }
 
+        // Загрузка читателей
         private void LoadReaders(Library library)
         {
-            cmbReader.DataSource = library.Readers;
+            cmbReader.DataSource = library.Readers.ToList();
             cmbReader.DisplayMember = "FullName";
             cmbReader.ValueMember = "Id";
         }
 
+        // Подтверждение выдачи
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (cmbBook.SelectedValue == null ||

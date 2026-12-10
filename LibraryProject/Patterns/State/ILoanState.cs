@@ -9,6 +9,6 @@ namespace LibraryProject.Patterns.State
 
         void ReturnBook(BookLoan loan);
 
-        void ExtendLoan(BookLoan loan);
+        void ExtendLoan(BookLoan loan, int extensionDays);
     }
 }

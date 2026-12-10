@@ -19,7 +19,7 @@ namespace LibraryProject.Patterns.State
         }
 
         // Продление завершённой выдачи запрещено
-        public void ExtendLoan(BookLoan loan)
+        public void ExtendLoan(BookLoan loan, int extensionDays)
         {
             throw new InvalidOperationException(
                 "Нельзя продлить завершённую выдачу.");

@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using LibraryProject.Models;
 
@@ -136,6 +137,9 @@ namespace LibraryProject.Services
                     "alex@mail.ru"
                 ));
 
+                // Добавляем демонстрационные выдачи
+                AddDemoLoans(newLibrary);
+
                 // Сохраняем созданные данные
                 Save(newLibrary);
 
@@ -161,21 +165,138 @@ namespace LibraryProject.Services
             if (library == null)
                 return new Library();
 
-            // Восстанавливаем состояния выдач
-            if (library.Loans != null)
-            {
-                foreach (BookLoan loan in library.Loans)
-                {
-                    if (string.IsNullOrEmpty(loan.Status))
-                        loan.RestoreState("Active");
-                    else
-                        loan.RestoreState(loan.Status);
+            // Проверяем наличие списков
+            if (library.Books == null)
+                library.Books = new System.Collections.Generic.List<Book>();
 
-                    loan.CheckOverdue(DateTime.Today);
+            if (library.Readers == null)
+                library.Readers = new System.Collections.Generic.List<Reader>();
+
+            if (library.Loans == null)
+                library.Loans = new System.Collections.Generic.List<BookLoan>();
+
+            // Добавляем демонстрационные выдачи,
+            // если их ещё нет
+            bool dataChanged = AddDemoLoans(library);
+
+            // Восстанавливаем состояния выдач
+            foreach (BookLoan loan in library.Loans)
+            {
+                string oldStatus = loan.Status;
+
+                if (string.IsNullOrEmpty(loan.Status))
+                    loan.RestoreState("Active");
+                else
+                    loan.RestoreState(loan.Status);
+
+                loan.CheckOverdue(DateTime.Today);
+
+                if (oldStatus != loan.Status)
+                    dataChanged = true;
+            }
+
+            // Сохраняем изменения
+            if (dataChanged)
+                Save(library);
+
+            return library;
+        }
+
+        // Создание демонстрационных выдач
+        private bool AddDemoLoans(Library library)
+        {
+            if (library.Books.Count < 3 ||
+                library.Readers.Count < 3 ||
+                library.Librarians.Count == 0)
+                return false;
+
+            bool changed = false;
+
+            int librarianId = library.Librarians[0].Id;
+
+            // 1. Активная выдача
+            if (!library.Loans.Any(l => l.Id == 1001))
+            {
+                Book book = library.Books.FirstOrDefault(
+                    b => b.Id == 1);
+
+                if (book != null && book.IsAvailable())
+                {
+                    DateTime issueDate = DateTime.Today.AddDays(-3);
+
+                    BookLoan loan = new BookLoan(
+                        1001,
+                        book.Id,
+                        1,
+                        librarianId,
+                        issueDate,
+                        DateTime.Today.AddDays(11)
+                    );
+
+                    book.DecreaseAvailableCopies();
+                    library.Loans.Add(loan);
+
+                    changed = true;
                 }
             }
 
-            return library;
+            // 2. Просроченная выдача
+            if (!library.Loans.Any(l => l.Id == 1002))
+            {
+                Book book = library.Books.FirstOrDefault(
+                    b => b.Id == 2);
+
+                if (book != null && book.IsAvailable())
+                {
+                    DateTime issueDate = DateTime.Today.AddDays(-25);
+
+                    BookLoan loan = new BookLoan(
+                        1002,
+                        book.Id,
+                        2,
+                        librarianId,
+                        issueDate,
+                        DateTime.Today.AddDays(-11)
+                    );
+
+                    loan.RestoreState("Overdue");
+
+                    book.DecreaseAvailableCopies();
+                    library.Loans.Add(loan);
+
+                    changed = true;
+                }
+            }
+
+            // 3. Завершённая выдача
+            if (!library.Loans.Any(l => l.Id == 1003))
+            {
+                Book book = library.Books.FirstOrDefault(
+                    b => b.Id == 3);
+
+                if (book != null)
+                {
+                    DateTime issueDate = DateTime.Today.AddDays(-30);
+
+                    BookLoan loan = new BookLoan(
+                        1003,
+                        book.Id,
+                        3,
+                        librarianId,
+                        issueDate,
+                        DateTime.Today.AddDays(-16)
+                    );
+
+                    loan.ReturnDate = DateTime.Today.AddDays(-15);
+                    loan.RestoreState("Completed");
+
+                    library.Loans.Add(loan);
+
+                    changed = true;
+                }
+            }
+
+            return changed;
         }
     }
 }

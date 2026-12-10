@@ -18,9 +18,15 @@ namespace LibraryProject.Patterns.State
         }
 
         // Продление срока выдачи
-        public void ExtendLoan(BookLoan loan)
+        public void ExtendLoan(BookLoan loan, int extensionDays)
         {
-            loan.SetDueDate(loan.DueDate.AddDays(14));
+            if (extensionDays <= 0)
+                throw new ArgumentException(
+                    "Количество дней продления должно быть больше нуля.");
+
+            loan.SetDueDate(
+                loan.DueDate.AddDays(extensionDays)
+            );
         }
     }
 }

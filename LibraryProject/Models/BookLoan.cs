@@ -26,9 +26,13 @@ namespace LibraryProject.Models
             ChangeState(new ActiveLoanState());
         }
 
-        public BookLoan(int id, int bookId, int readerId,
-                        int librarianId, DateTime issueDate,
-                        DateTime dueDate)
+        public BookLoan(
+            int id,
+            int bookId,
+            int readerId,
+            int librarianId,
+            DateTime issueDate,
+            DateTime dueDate)
         {
             Id = id;
             BookId = bookId;
@@ -78,9 +82,9 @@ namespace LibraryProject.Models
         }
 
         // Продление срока выдачи
-        public void ExtendLoan()
+        public void ExtendLoan(int extensionDays)
         {
-            currentState.ExtendLoan(this);
+            currentState.ExtendLoan(this, extensionDays);
         }
 
         // Завершение выдачи

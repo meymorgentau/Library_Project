@@ -18,7 +18,7 @@ namespace LibraryProject.Patterns.State
         }
 
         // Продление просроченной выдачи запрещено
-        public void ExtendLoan(BookLoan loan)
+        public void ExtendLoan(BookLoan loan, int extensionDays)
         {
             throw new InvalidOperationException(
                 "Нельзя продлить срок просроченной выдачи.");

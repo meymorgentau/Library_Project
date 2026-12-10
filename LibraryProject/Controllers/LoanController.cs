@@ -111,20 +111,28 @@ namespace LibraryProject.Controllers
             SaveChanges();
         }
 
-        public void ExtendLoan(int loanId)
+
+        public void ExtendLoan(int loanId, int extensionDays)
         {
+            if (extensionDays <= 0)
+                throw new ArgumentException(
+                    "Количество дней продления должно быть больше нуля.");
+
             BookLoan loan = GetActiveLoan(loanId);
 
-            loan.ExtendLoan();
+            loan.ExtendLoan(extensionDays);
 
             AddHistory(
                 "Продление",
                 "Срок выдачи книги ID " + loan.BookId +
-                " продлён до " + loan.DueDate.ToShortDateString()
+                " продлён на " + extensionDays +
+                " дней, новая дата возврата: " +
+                loan.DueDate.ToShortDateString()
             );
 
             SaveChanges();
         }
+
 
         public void CheckOverdueLoans()
         {
