@@ -12,33 +12,16 @@ namespace LibraryProject.Views.Books
 
         public int BookId { get; private set; }
 
+        private Color normalBackColor;
+
         public BookCardView()
         {
             InitializeComponent();
 
-            Size = new Size(300, 250);
+            // Запоминаем первоначальный цвет карточки
+            normalBackColor = BackColor;
 
-            lblBookTitle.Location = new Point(12, 10);
-            lblBookTitle.Size = new Size(274, 60);
-            lblBookTitle.AutoSize = false;
-            lblBookTitle.AutoEllipsis = true;
-            lblBookTitle.TextAlign = ContentAlignment.MiddleCenter;
-
-            lblBookAuthor.Location = new Point(12, 78);
-            lblBookAuthor.Size = new Size(274, 25);
-
-            lblBookGenre.Location = new Point(12, 108);
-            lblBookGenre.Size = new Size(274, 22);
-
-            lblBookYear.Location = new Point(12, 136);
-            lblBookYear.Size = new Size(274, 22);
-
-            lblTotalCopies.Location = new Point(12, 169);
-            lblTotalCopies.Size = new Size(274, 22);
-
-            lblAvailableCopies.Location = new Point(12, 198);
-            lblAvailableCopies.Size = new Size(274, 25);
-
+            // Подключаем обработчики нажатия
             Click += CardElement_Click;
 
             lblBookTitle.Click += CardElement_Click;
@@ -47,8 +30,6 @@ namespace LibraryProject.Views.Books
             lblBookYear.Click += CardElement_Click;
             lblTotalCopies.Click += CardElement_Click;
             lblAvailableCopies.Click += CardElement_Click;
-
-            SetSelected(false);
         }
 
         public void SetBook(Book book)
@@ -71,6 +52,7 @@ namespace LibraryProject.Views.Books
                 "Доступно: " + book.AvailableCopies;
         }
 
+        // Выделение выбранной карточки
         public void SetSelected(bool selected)
         {
             if (selected)
@@ -80,8 +62,8 @@ namespace LibraryProject.Views.Books
             }
             else
             {
-                BackColor = Color.White;
-                BorderStyle = BorderStyle.FixedSingle;
+                BackColor = normalBackColor;
+                BorderStyle = BorderStyle.None;
             }
         }
 

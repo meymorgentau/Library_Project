@@ -1,5 +1,6 @@
 ﻿
 using System;
+using Newtonsoft.Json;
 
 namespace LibraryProject.Models
 {
@@ -22,9 +23,35 @@ namespace LibraryProject.Models
         {
         }
 
-        public Book(int id, string title, string author,
-                    string genre, int publicationYear,
-                    int totalCopies)
+        // Конструктор для восстановления книги из JSON
+        [JsonConstructor]
+        public Book(
+            int id,
+            string title,
+            string author,
+            string genre,
+            int publicationYear,
+            int totalCopies,
+            int availableCopies)
+        {
+            Id = id;
+            Title = title;
+            Author = author;
+            Genre = genre;
+            PublicationYear = publicationYear;
+
+            TotalCopies = totalCopies;
+            AvailableCopies = availableCopies;
+        }
+
+        // Конструктор для создания новой книги
+        public Book(
+            int id,
+            string title,
+            string author,
+            string genre,
+            int publicationYear,
+            int totalCopies)
         {
             Id = id;
             Title = title;

@@ -49,7 +49,7 @@ namespace LibraryProject
 
             // Создание представлений
             booksView = new BooksView(bookController);
-            readersView = new ReadersView();
+            readersView = new ReadersView(readerController);
             loansView = new LoansView();
             historyView = new HistoryView();
             notificationsView = new NotificationsView();

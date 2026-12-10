@@ -40,9 +40,9 @@
             // 
             lblBookTitle.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 204);
             lblBookTitle.ForeColor = Color.FromArgb(104, 70, 83);
-            lblBookTitle.Location = new Point(12, 12);
+            lblBookTitle.Location = new Point(-1, 0);
             lblBookTitle.Name = "lblBookTitle";
-            lblBookTitle.Size = new Size(220, 45);
+            lblBookTitle.Size = new Size(250, 65);
             lblBookTitle.TabIndex = 0;
             lblBookTitle.Text = "Название книги";
             lblBookTitle.TextAlign = ContentAlignment.MiddleCenter;
