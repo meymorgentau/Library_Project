@@ -25,6 +25,8 @@ namespace LibraryProject
         private BookController bookController;
         private ReaderController readerController;
         private LoanController loanController;
+        private HistoryController historyController;
+        private NotificationController notificationController;
 
         // Представления
         private BooksView booksView;
@@ -46,14 +48,16 @@ namespace LibraryProject
             bookController = new BookController(library, storage);
             readerController = new ReaderController(library, storage);
             loanController = new LoanController(library, storage);
+            historyController = new HistoryController(library);
+            notificationController = new NotificationController(library, storage);
 
             // Создание представлений
-            booksView = new BooksView(bookController);
+            booksView = new BooksView(bookController, library);
             readersView = new ReadersView(readerController);
             loansView = new LoansView(library, loanController);
-            historyView = new HistoryView();
-            notificationsView = new NotificationsView();
-            exportView = new ExportView();
+            historyView = new HistoryView(historyController);
+            notificationsView = new NotificationsView(notificationController);
+            exportView = new ExportView(library);
 
             // При запуске открывается каталог книг
             ShowView(booksView);

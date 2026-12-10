@@ -5,27 +5,43 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-using LibraryProject.Models;
 using LibraryProject.Controllers;
-using LibraryProject.Views.Dialogs;
+using LibraryProject.Models;
+using LibraryProject.Patterns.Observer;
 using LibraryProject.Patterns.Strategy.Sorting;
+using LibraryProject.Views.Dialogs;
 
 namespace LibraryProject.Views.Books
 {
-    public partial class BooksView : UserControl
+    public partial class BooksView : UserControl, ILibraryObserver
     {
-        private BookController bookController;
-        private BookSortController sortController;
+        private readonly BookController bookController;
+        private readonly BookSortController sortController;
+        private readonly Library library;
 
         private bool isCardView = false;
         private int selectedBookId = -1;
 
-        public BooksView(BookController controller)
+        public BooksView(BookController controller, Library library)
         {
             InitializeComponent();
 
+            if (controller == null)
+                throw new ArgumentNullException("controller");
+
+            if (library == null)
+                throw new ArgumentNullException("library");
+
             bookController = controller;
+            this.library = library;
+
             sortController = new BookSortController();
+
+            // Подписка на изменения библиотеки
+            this.library.Attach(this);
+
+            // Отписка при уничтожении представления
+            Disposed += BooksView_Disposed;
 
             // Настройки таблицы
             dgvBooks.SelectionMode =
@@ -54,6 +70,21 @@ namespace LibraryProject.Views.Books
             btnCardView.Click += btnCardView_Click;
 
             RefreshBooks();
+        }
+
+        // Получение уведомления от библиотеки
+        public void Update()
+        {
+            if (IsDisposed || Disposing)
+                return;
+
+            RefreshBooks();
+        }
+
+        // Отписка от Observer
+        private void BooksView_Disposed(object sender, EventArgs e)
+        {
+            library.Detach(this);
         }
 
         // Получение книг с учетом поиска и сортировки

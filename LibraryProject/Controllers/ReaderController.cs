@@ -30,6 +30,7 @@ namespace LibraryProject.Controllers
             );
         }
 
+        // Добавление читателя
         public void AddReader(Reader reader)
         {
             ValidateReader(reader);
@@ -47,9 +48,16 @@ namespace LibraryProject.Controllers
 
             library.Readers.Add(reader);
 
+            AddHistory(
+                "Добавление читателя",
+                "Добавлен читатель \"" + reader.FullName +
+                "\". Номер билета: " + reader.TicketNumber
+            );
+
             SaveChanges();
         }
 
+        // Редактирование читателя
         public void UpdateReader(Reader updatedReader)
         {
             ValidateReader(updatedReader);
@@ -69,14 +77,51 @@ namespace LibraryProject.Controllers
                     "Этот номер читательского билета уже используется."
                 );
 
+            List<string> changes = new List<string>();
+
+            if (existingReader.FullName != updatedReader.FullName)
+                changes.Add("ФИО: \"" + existingReader.FullName +
+                    "\" → \"" + updatedReader.FullName + "\"");
+
+            if (existingReader.TicketNumber != updatedReader.TicketNumber)
+                changes.Add("номер билета: " +
+                    existingReader.TicketNumber +
+                    " → " + updatedReader.TicketNumber);
+
+            if (existingReader.Phone != updatedReader.Phone)
+                changes.Add("телефон: " +
+                    (string.IsNullOrEmpty(existingReader.Phone)
+                        ? "не указан" : existingReader.Phone) +
+                    " → " +
+                    (string.IsNullOrEmpty(updatedReader.Phone)
+                        ? "не указан" : updatedReader.Phone));
+
+            if (existingReader.Email != updatedReader.Email)
+                changes.Add("электронная почта: " +
+                    (string.IsNullOrEmpty(existingReader.Email)
+                        ? "не указана" : existingReader.Email) +
+                    " → " +
+                    (string.IsNullOrEmpty(updatedReader.Email)
+                        ? "не указана" : updatedReader.Email));
+
             existingReader.FullName = updatedReader.FullName;
             existingReader.TicketNumber = updatedReader.TicketNumber;
             existingReader.Phone = updatedReader.Phone;
             existingReader.Email = updatedReader.Email;
 
+            if (changes.Count > 0)
+            {
+                AddHistory(
+                    "Редактирование читателя",
+                    "Изменён читатель \"" + existingReader.FullName +
+                    "\". " + string.Join("; ", changes)
+                );
+            }
+
             SaveChanges();
         }
 
+        // Удаление читателя
         public void DeleteReader(int id)
         {
             Reader reader = GetReaderById(id);
@@ -96,9 +141,37 @@ namespace LibraryProject.Controllers
                     "Нельзя удалить читателя с активными выдачами."
                 );
 
+            AddHistory(
+                "Удаление читателя",
+                "Удалён читатель \"" + reader.FullName +
+                "\". Номер билета: " + reader.TicketNumber
+            );
+
             library.Readers.Remove(reader);
 
             SaveChanges();
+        }
+
+        // Добавление записи в историю
+        private void AddHistory(string action, string description)
+        {
+            int newId = library.History.Count == 0
+                ? 1
+                : library.History.Max(h => h.Id) + 1;
+
+            string librarianName = library.Librarians.Count > 0
+                ? library.Librarians[0].FullName
+                : "Неизвестный библиотекарь";
+
+            HistoryEntry entry = new HistoryEntry(
+                newId,
+                action,
+                description,
+                DateTime.Now,
+                librarianName
+            );
+
+            library.History.Add(entry);
         }
 
         private void ValidateReader(Reader reader)

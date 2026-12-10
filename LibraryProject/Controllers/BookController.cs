@@ -30,6 +30,7 @@ namespace LibraryProject.Controllers
             );
         }
 
+        // Добавление книги
         public void AddBook(Book book)
         {
             ValidateBook(book);
@@ -41,9 +42,17 @@ namespace LibraryProject.Controllers
 
             library.Books.Add(book);
 
+            AddHistory(
+                "Добавление книги",
+                "Добавлена книга \"" + book.Title +
+                "\". Автор: " + book.Author +
+                ". Количество экземпляров: " + book.TotalCopies
+            );
+
             SaveChanges();
         }
 
+        // Редактирование книги
         public void UpdateBook(Book updatedBook)
         {
             ValidateBook(updatedBook);
@@ -55,6 +64,29 @@ namespace LibraryProject.Controllers
                     "Книга не найдена."
                 );
 
+            List<string> changes = new List<string>();
+
+            if (existingBook.Title != updatedBook.Title)
+                changes.Add("название: \"" + existingBook.Title +
+                    "\" → \"" + updatedBook.Title + "\"");
+
+            if (existingBook.Author != updatedBook.Author)
+                changes.Add("автор: \"" + existingBook.Author +
+                    "\" → \"" + updatedBook.Author + "\"");
+
+            if (existingBook.Genre != updatedBook.Genre)
+                changes.Add("жанр: \"" + existingBook.Genre +
+                    "\" → \"" + updatedBook.Genre + "\"");
+
+            if (existingBook.PublicationYear != updatedBook.PublicationYear)
+                changes.Add("год издания: " + existingBook.PublicationYear +
+                    " → " + updatedBook.PublicationYear);
+
+            if (existingBook.TotalCopies != updatedBook.TotalCopies)
+                changes.Add("количество экземпляров: " +
+                    existingBook.TotalCopies +
+                    " → " + updatedBook.TotalCopies);
+
             existingBook.Title = updatedBook.Title;
             existingBook.Author = updatedBook.Author;
             existingBook.Genre = updatedBook.Genre;
@@ -65,9 +97,19 @@ namespace LibraryProject.Controllers
                 updatedBook.TotalCopies
             );
 
+            if (changes.Count > 0)
+            {
+                AddHistory(
+                    "Редактирование книги",
+                    "Изменена книга \"" + existingBook.Title +
+                    "\". " + string.Join("; ", changes)
+                );
+            }
+
             SaveChanges();
         }
 
+        // Удаление книги
         public void DeleteBook(int id)
         {
             Book book = GetBookById(id);
@@ -87,9 +129,37 @@ namespace LibraryProject.Controllers
                     "Нельзя удалить книгу, пока есть активные выдачи."
                 );
 
+            AddHistory(
+                "Удаление книги",
+                "Удалена книга \"" + book.Title +
+                "\". Автор: " + book.Author
+            );
+
             library.Books.Remove(book);
 
             SaveChanges();
+        }
+
+        // Добавление записи в историю
+        private void AddHistory(string action, string description)
+        {
+            int newId = library.History.Count == 0
+                ? 1
+                : library.History.Max(h => h.Id) + 1;
+
+            string librarianName = library.Librarians.Count > 0
+                ? library.Librarians[0].FullName
+                : "Неизвестный библиотекарь";
+
+            HistoryEntry entry = new HistoryEntry(
+                newId,
+                action,
+                description,
+                DateTime.Now,
+                librarianName
+            );
+
+            library.History.Add(entry);
         }
 
         private void ValidateBook(Book book)
